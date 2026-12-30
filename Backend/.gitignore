@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Uploaded repositories
+uploads/
+temp/
+tmp/
+extracted/
+
+# ChromaDB storage
+chroma/
+chroma_data/
+chroma_db/
+chroma.sqlite3
+
+# Hugging Face embedding model cache
+.cache/
+model_cache/
+models_cache/
+
+# Build and testing
+dist/
+build/
+coverage/
+
+# Private keys
+*.pem
+*.key
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
