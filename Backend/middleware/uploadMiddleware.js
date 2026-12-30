@@ -1,21 +1,30 @@
-const multer=require("multer")
+const multer = require("multer");
+const ApiError = require("../utils/ApiError");
 
-const storage=multer.memoryStorage()
+const {
+    MAX_UPLOAD_SIZE
+} = require("../utils/constants");
 
-const fileFilter=(req,file,cb)=>{
-  if(!file.originalname.toLowerCase().endsWith(".zip")){
-    return cb(new error("Only zip files are allowed"));
-  }
-  cb(null,true)
-}
+const upload = multer({
 
-const upload=multer({
-  storage:storage,
-  limits: {
-        fileSize: 10 * 1024 * 1024 // 10 MB
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: MAX_UPLOAD_SIZE,
+        files: 1
     },
 
-    fileFilter: fileFilter
-})
+    fileFilter: (req, file, cb) => {
+
+        if (!file.originalname.toLowerCase().endsWith(".zip")) {
+
+            return cb(
+                new ApiError(400, "Only ZIP files are allowed")
+            );
+        }
+
+        cb(null, true);
+    }
+});
 
 module.exports = upload;

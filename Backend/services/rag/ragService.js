@@ -1,4 +1,3 @@
-
 const {
     generateEmbedding
 } = require("../embeddings/huggingFaceService");
@@ -19,51 +18,45 @@ const {
     generateAnswer
 } = require("../llm/groqService");
 
+const {
+    formatResponse
+} = require("./responseFormatter");
+
+const {
+    TOP_K
+} = require("../../utils/constants");
+
 
 const askRepository = async (repositoryId, question) => {
-    try {
-        // Step 1: Generate question embedding
-        const questionEmbedding = await generateEmbedding(question);
 
-        // Step 2: Retrieve relevant code chunks
-        const retrievedChunks = await retrieveChunks(
-            repositoryId,
-            questionEmbedding,
-            5
-        );
+    const questionEmbedding = await generateEmbedding(
+        question
+    );
 
-        if (retrievedChunks.length === 0) {
-            return {
-                answer: "I could not find relevant code in this repository to answer your question.",
-                sources: []
-            };
-        }
+    const retrievedChunks = await retrieveChunks(
+        repositoryId,
+        questionEmbedding,
+        TOP_K
+    );
 
-        // Step 3: Build context
-        const context = buildContext(retrievedChunks);
-
-        // Step 4: Build prompt
-        const prompt = buildPrompt(question, context);
-
-        // Step 5: Generate answer
-        const answer = await generateAnswer(prompt);
-
-        // Step 6: Prepare source references
-        const sources = retrievedChunks.map(chunk => ({
-            filePath: chunk.metadata.filePath,
-            startLine: chunk.metadata.startLine,
-            endLine: chunk.metadata.endLine
-        }));
+    if (!retrievedChunks.length) {
 
         return {
-            answer,
-            sources
+            answer: "I could not find relevant code to answer your question.",
+            sources: []
         };
-
-    } catch (error) {
-        console.error("RAG pipeline error:", error.message);
-        throw error;
     }
+
+    const context = buildContext(retrievedChunks);
+
+    const prompt = buildPrompt(question, context);
+
+    const answer = await generateAnswer(prompt);
+
+    return formatResponse(
+        answer,
+        retrievedChunks
+    );
 };
 
 module.exports = {

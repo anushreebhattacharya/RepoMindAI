@@ -1,5 +1,15 @@
-
 const mongoose = require("mongoose");
+
+const sourceSchema = new mongoose.Schema(
+    {
+        filePath: String,
+        chunkId: String,
+        startLine: Number,
+        endLine: Number,
+        content: String
+    },
+    { _id: false }
+);
 
 const messageSchema = new mongoose.Schema(
     {
@@ -20,12 +30,16 @@ const messageSchema = new mongoose.Schema(
             required: true
         },
 
-        sources: [{
-            fileName: String,
-            chunkId: String,
-            content: String
-        }]
+        sources: {
+            type: [sourceSchema],
+            default: []
+        }
+    },
+    {
+        timestamps: true
     }
 );
+
+messageSchema.index({ chat: 1, createdAt: 1 });
 
 module.exports = mongoose.model("Message", messageSchema);

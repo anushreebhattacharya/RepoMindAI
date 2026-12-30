@@ -1,41 +1,39 @@
-
-const { ChromaClient } = require("chromadb");
-
-const client = new ChromaClient({
-    path: process.env.CHROMA_URL || "http://localhost:8000"
-});
+const { chroma } = require("../../config/chroma");
 
 const getCollectionName = (repositoryId) => {
     return `repo_${repositoryId.toString()}`;
 };
 
 const getRepositoryCollection = async (repositoryId) => {
-    const collectionName = getCollectionName(repositoryId);
 
-    const collection = await client.getOrCreateCollection({
-        name: collectionName,
-        metadata: {
-            "hnsw:space": "cosine"
+    return chroma.getOrCreateCollection({
+        name: getCollectionName(repositoryId),
+        embeddingFunction: null,
+        configuration: {
+            hnsw: {
+                space: "cosine"
+            }
         }
     });
-
-    return collection;
 };
 
 const deleteRepositoryCollection = async (repositoryId) => {
-    const collectionName = getCollectionName(repositoryId);
 
     try {
-        await client.deleteCollection({
-            name: collectionName
+        await chroma.deleteCollection({
+            name: getCollectionName(repositoryId)
         });
+
     } catch (error) {
-        console.log("Collection deletion:", error.message);
+
+        if (error.name !== "ChromaNotFoundError") {
+            throw error;
+        }
     }
 };
 
 module.exports = {
-    client,
+    client: chroma,
     getCollectionName,
     getRepositoryCollection,
     deleteRepositoryCollection

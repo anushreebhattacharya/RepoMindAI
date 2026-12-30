@@ -1,31 +1,49 @@
+const {
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
+} = require("../../utils/constants");
 
-const chunkCode = (content, chunkSize = 80, overlap = 10) => {
-    const lines = content.split("\n");
-    const chunks = [];
+const chunkCode = (
+    content,
+    chunkSize = CHUNK_SIZE,
+    overlap = CHUNK_OVERLAP
+) => {
 
-    if (overlap >= chunkSize) {
-        throw new Error("Overlap must be smaller than chunk size");
+    if (
+        !Number.isInteger(chunkSize) ||
+        !Number.isInteger(overlap) ||
+        chunkSize <= 0 ||
+        overlap < 0 ||
+        overlap >= chunkSize
+    ) {
+        throw new Error("Invalid chunk configuration");
     }
+
+    const lines = content.split(/\r?\n/);
+    const chunks = [];
 
     let start = 0;
     let chunkIndex = 0;
 
     while (start < lines.length) {
-        const end = Math.min(start + chunkSize, lines.length);
+
+        const end = Math.min(
+            start + chunkSize,
+            lines.length
+        );
 
         const chunkContent = lines
             .slice(start, end)
             .join("\n");
 
         if (chunkContent.trim()) {
+
             chunks.push({
-                chunkIndex: chunkIndex,
+                chunkIndex: chunkIndex++,
                 content: chunkContent,
                 startLine: start + 1,
                 endLine: end
             });
-
-            chunkIndex++;
         }
 
         if (end === lines.length) {

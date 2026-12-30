@@ -1,17 +1,49 @@
-
 const errorMiddleware = (err, req, res, next) => {
 
-    let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+    if (res.headersSent) {
+        return next(err);
+    }
 
-    let message = err.message || "Internal Server Error";
+    let statusCode = err.statusCode ||
+        err.status ||
+        (res.statusCode >= 400 ? res.statusCode : 500);
 
-    // Send error response
-    res.status(statusCode).json({
+    let message = err.message || "Internal server error";
+
+    if (err.name === "CastError") {
+        statusCode = 400;
+        message = "Invalid resource ID";
+    }
+
+    if (err.name === "ValidationError") {
+        statusCode = 400;
+    }
+
+    if (err.code === 11000) {
+        statusCode = 409;
+        message = "Resource already exists";
+    }
+
+    if (err.code === "LIMIT_FILE_SIZE") {
+        statusCode = 413;
+        message = "File must not exceed 10 MB";
+    }
+
+    if (
+        err.name === "MulterError" &&
+        err.code !== "LIMIT_FILE_SIZE"
+    ) {
+        statusCode = 400;
+    }
+
+    if (statusCode >= 500) {
+        console.error(err);
+        message = "Internal server error";
+    }
+
+    return res.status(statusCode).json({
         success: false,
-        message: message,
-        stack: process.env.NODE_ENV === "production"
-            ? null
-            : err.stack
+        message
     });
 };
 

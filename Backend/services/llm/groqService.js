@@ -1,32 +1,35 @@
-
 const groq = require("../../config/groq");
+const modelConfig = require("./modelConfig");
+
+const {
+    CODE_ASSISTANT_SYSTEM_PROMPT
+} = require("../../prompts/systemPrompts");
 
 const generateAnswer = async (prompt) => {
-    try {
-        const completion = await groq.chat.completions.create({
-            model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
 
-            messages: [
-                {
-                    role: "system",
-                    content: "You are RepoMind AI, an expert codebase analysis assistant. Answer questions using only the provided repository context. Do not invent functions, files, or implementation details. If the context is insufficient, clearly say so. Cite relevant source file paths and line numbers."
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
+    const completion = await groq.chat.completions.create({
 
-            temperature: 0.2,
-            max_tokens: 1500
-        });
+        ...modelConfig,
 
-        return completion.choices[0].message.content;
+        messages: [
+            {
+                role: "system",
+                content: CODE_ASSISTANT_SYSTEM_PROMPT
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ]
+    });
 
-    } catch (error) {
-        console.error("Groq API error:", error.message);
-        throw error;
+    const answer = completion.choices[0]?.message?.content;
+
+    if (!answer?.trim()) {
+        throw new Error("LLM returned an empty response");
     }
+
+    return answer;
 };
 
 module.exports = {

@@ -1,7 +1,4 @@
-
 const express = require("express");
-
-const router = express.Router();
 
 const {
     createChat,
@@ -10,6 +7,7 @@ const {
 } = require("../controllers/chatController");
 
 const {
+    getChatHistory,
     deleteChat
 } = require("../controllers/historyController");
 
@@ -17,12 +15,26 @@ const {
     protect
 } = require("../middleware/authMiddleware");
 
-router.post("/", protect, createChat);
+const {
+    chatLimiter
+} = require("../middleware/rateLimitMiddleware");
 
-router.post("/:chatId/messages", protect, sendMessage);
+const router = express.Router();
 
-router.get("/:chatId", protect, getChat);
+router.use(protect);
 
-router.delete("/:chatId", protect, deleteChat);
+router.get("/", getChatHistory);
+
+router.post("/", createChat);
+
+router.post(
+    "/:chatId/messages",
+    chatLimiter,
+    sendMessage
+);
+
+router.get("/:chatId", getChat);
+
+router.delete("/:chatId", deleteChat);
 
 module.exports = router;
