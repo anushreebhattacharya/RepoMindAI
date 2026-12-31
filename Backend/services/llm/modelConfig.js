@@ -1,11 +1,7 @@
-const modelConfig = {
-    model:
-        process.env.GROQ_MODEL ||
-        "llama-3.3-70b-versatile",
-
+module.exports = {
+    model: "openai/gpt-oss-120b",
     temperature: 0.2,
-
-    max_tokens: 1500
+    max_completion_tokens: 4096,
+    top_p: 1,
+    stream: false
 };
-
-module.exports = modelConfig;
