@@ -24,11 +24,28 @@ export default function App() {
         <BrowserRouter>
             <AuthProvider>
                 <RepositoryProvider>
-                    <div className="min-h-screen bg-slate-50">
+
+                    <div className="relative isolate min-h-screen overflow-x-hidden bg-[#0B1120] text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+                        {/* Background glow effects */}
+
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+                        >
+                            <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-indigo-600/15 blur-[120px]" />
+
+                            <div className="absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-violet-600/15 blur-[120px]" />
+
+                            <div className="absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
+                        </div>
+
                         <Navbar />
 
-                        <main className="max-w-7xl mx-auto p-5">
+                        <main className="relative mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
                             <Routes>
+
                                 <Route
                                     path="/"
                                     element={<Home />}
@@ -45,6 +62,7 @@ export default function App() {
                                 />
 
                                 <Route element={<ProtectedRoute />}>
+
                                     <Route
                                         path="/dashboard"
                                         element={<Dashboard />}
@@ -59,16 +77,25 @@ export default function App() {
                                         path="/chat/:id"
                                         element={<Chat />}
                                     />
+
+                                    <Route
+                                        path="/profile"
+                                        element={<Profile />}
+                                    />
+
                                 </Route>
 
                                 <Route
                                     path="*"
                                     element={<NotFound />}
                                 />
-                                <Route path="/profile" element={<Profile />} />
+
                             </Routes>
+
                         </main>
+
                     </div>
+
                 </RepositoryProvider>
             </AuthProvider>
         </BrowserRouter>

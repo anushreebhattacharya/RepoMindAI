@@ -1,5 +1,12 @@
+
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
+
+import {
+    ArrowLeft,
+    AlertCircle,
+    Loader2
+} from "lucide-react";
 
 import {
     getRepository,
@@ -10,7 +17,6 @@ import { createChat } from "../services/chatService";
 import { errorMessage } from "../services/api";
 
 import RepoDetails from "../components/Repository/RepoDetails";
-import Loader from "../components/common/Loader";
 
 export default function Repository() {
     const { id } = useParams();
@@ -22,6 +28,9 @@ export default function Repository() {
 
     useEffect(() => {
         let active = true;
+
+        setRepository(null);
+        setError("");
 
         getRepository(id)
             .then((data) => {
@@ -57,6 +66,7 @@ export default function Repository() {
         }
 
         setBusy(true);
+        setError("");
 
         try {
             await deleteRepository(id);
@@ -70,23 +80,76 @@ export default function Repository() {
     };
 
     return (
-        <>
+        <div className="mx-auto max-w-6xl space-y-6 pb-10">
+
+            {/* Back Button */}
+            <Link
+                to="/dashboard"
+                className="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-300 transition-all hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-300"
+            >
+                <ArrowLeft
+                    size={17}
+                    className="transition-transform group-hover:-translate-x-1"
+                />
+
+                Back to Dashboard
+            </Link>
+
+            {/* Error Message */}
             {error && (
-                <p role="alert" className="text-red-600">
+                <div
+                    role="alert"
+                    className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400"
+                >
+                    <AlertCircle
+                        size={20}
+                        className="shrink-0"
+                    />
+
                     {error}
-                </p>
+                </div>
             )}
 
+            {/* Repository Content */}
             {repository ? (
+
                 <RepoDetails
                     repository={repository}
                     busy={busy}
                     onChat={handleChat}
                     onDelete={handleDelete}
                 />
+
             ) : (
-                !error && <Loader />
+
+                !error && (
+                    <div
+                        role="status"
+                        className="flex min-h-[50vh] flex-col items-center justify-center gap-5"
+                    >
+
+                        <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-5">
+
+                            <Loader2
+                                size={38}
+                                className="animate-spin text-indigo-400"
+                            />
+
+                        </div>
+
+                        <h2 className="text-lg font-semibold text-white">
+                            Loading Repository
+                        </h2>
+
+                        <p className="text-sm text-slate-400">
+                            Fetching your codebase information...
+                        </p>
+
+                    </div>
+                )
+
             )}
-        </>
+
+        </div>
     );
 }
