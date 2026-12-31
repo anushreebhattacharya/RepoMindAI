@@ -1,141 +1,110 @@
-
 import { useState } from "react";
-import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 
-const RegisterForm = () => {
-  const navigate = useNavigate();
+import useAuth from "../../hooks/useAuth";
+import { errorMessage } from "../../services/api";
+import Button from "../common/Button";
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    profileImage: ""
-  });
+export default function RegisterForm() {
+    const { register } = useAuth();
+    const navigate = useNavigate();
 
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+        const userData = Object.fromEntries(
+            new FormData(e.currentTarget)
+        );
 
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
+        if (userData.password !== userData.confirmPassword) {
+            setError("Passwords do not match");
+            return;
+        }
 
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters");
-      return;
-    }
+        delete userData.confirmPassword;
 
-    setLoading(true);
+        setBusy(true);
+        setError("");
 
-    try {
-      const { confirmPassword, ...userData } = formData;
+        try {
+            await register(userData);
 
-      const { data } = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/users/register`,
-        userData
-      );
+            navigate("/dashboard");
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setBusy(false);
+        }
+    };
 
-      localStorage.setItem("token", data.token || "");
-      
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          _id: data._id,
-          name: data.name,
-          email: data.email,
-          profileImage: data.profileImage
-        })
-      );
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+        >
+            <input
+                name="name"
+                type="text"
+                placeholder="Full Name"
+                aria-label="Full Name"
+                required
+                className="w-full border rounded-lg p-3"
+            />
 
-      navigate("/login");
+            <input
+                name="email"
+                type="email"
+                placeholder="Email"
+                aria-label="Email"
+                required
+                className="w-full border rounded-lg p-3"
+            />
 
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Registration failed"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+            <input
+                name="password"
+                type="password"
+                placeholder="Password"
+                aria-label="Password"
+                required
+                className="w-full border rounded-lg p-3"
+            />
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+                name="confirmPassword"
+                type="password"
+                placeholder="Confirm Password"
+                aria-label="Confirm Password"
+                required
+                className="w-full border rounded-lg p-3"
+            />
 
-      <input
-        type="text"
-        name="name"
-        placeholder="Full Name"
-        value={formData.name}
-        onChange={handleChange}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
+            {error && (
+                <p role="alert" className="text-red-600">
+                    {error}
+                </p>
+            )}
 
-      <input
-        type="email"
-        name="email"
-        placeholder="Email Address"
-        value={formData.email}
-        onChange={handleChange}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
+            <Button
+                type="submit"
+                disabled={busy}
+                className="w-full"
+            >
+                {busy ? "Creating Account..." : "Register"}
+            </Button>
 
-      <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        value={formData.password}
-        onChange={handleChange}
-        minLength={8}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
+            <p className="text-center text-sm">
+                Already have an account?{" "}
 
-      <input
-        type="password"
-        name="confirmPassword"
-        placeholder="Confirm Password"
-        value={formData.confirmPassword}
-        onChange={handleChange}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
-
-      {error && (
-        <p className="text-red-500 text-sm">{error}</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full p-3 bg-indigo-600 text-white rounded-lg disabled:opacity-50"
-      >
-        {loading ? "Creating Account..." : "Register"}
-      </button>
-
-      <p className="text-center">
-        Already have an account?{" "}
-        <Link to="/login" className="text-indigo-600">
-          Login
-        </Link>
-      </p>
-
-    </form>
-  );
-};
-
-export default RegisterForm;
+                <Link
+                    to="/login"
+                    className="text-indigo-600"
+                >
+                    Login
+                </Link>
+            </p>
+        </form>
+    );
+}

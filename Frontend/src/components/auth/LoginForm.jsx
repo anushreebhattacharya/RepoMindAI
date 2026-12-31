@@ -1,71 +1,85 @@
 import { useState } from "react";
-import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-const LoginForm=()=>{
-  const navigate=useNavigate();
-  const[formData,setFormData]=useState({
-    email:"",
-    password:""
-  })
-  const[error,setError]=useState("");
-  const handleChange=(e)=>{
-    setFormData({
-      ...formData,
-      [e.target.name]:e.target.value
-    })
-  }
-  const handleSubmit=async(e)=>{
-    e.preventDefault();
-    setError("");
-    try {
-      const { data } = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/users/login`,
-        formData
-      );
+import useAuth from "../../hooks/useAuth";
+import { errorMessage } from "../../services/api";
+import Button from "../common/Button";
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+export default function LoginForm() {
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
-    }
-  
-  }
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
 
-  return(
-    <form onSubmit={handleSubmit} className="space-y-4">
-       <input
-        type="email"
-        name="email"
-        placeholder="Email Address"
-        value={formData.email}
-        onChange={handleChange}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-      <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        value={formData.password}
-        onChange={handleChange}
-        required
-        className="w-full p-3 rounded-lg border"
-      />
-      {error && <p className="text-red-500">{error}</p>}
-      <button
-        type="submit"
-        className="w-full p-3 bg-indigo-600 text-white rounded-lg"
-      >
-        Login
-      </button>
+        const credentials = Object.fromEntries(
+            new FormData(e.currentTarget)
+        );
 
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
-    </form>
-  )
+        setBusy(true);
+        setError("");
+
+        try {
+            await login(credentials);
+
+            navigate("/dashboard");
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+        >
+            <input
+                name="email"
+                type="email"
+                placeholder="Email"
+                aria-label="Email"
+                required
+                className="w-full border rounded-lg p-3"
+            />
+
+            <input
+                name="password"
+                type="password"
+                placeholder="Password"
+                aria-label="Password"
+                required
+                className="w-full border rounded-lg p-3"
+            />
+
+            {error && (
+                <p role="alert" className="text-red-600">
+                    {error}
+                </p>
+            )}
+
+            <Button
+                type="submit"
+                disabled={busy}
+                className="w-full"
+            >
+                {busy ? "Logging in..." : "Login"}
+            </Button>
+
+            <p className="text-center text-sm">
+                Don't have an account?{" "}
+
+                <Link
+                    to="/register"
+                    className="text-indigo-600"
+                >
+                    Register
+                </Link>
+            </p>
+        </form>
+    );
 }
