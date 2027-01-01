@@ -367,6 +367,7 @@ B.Tech – Information Technology
 Guru Ghasidas Vishwavidyalaya
 
 [GitHub](https://github.com/anushreebhattacharya)
+Live Link - https://repo-mind-ai-pearl.vercel.app
 
 ## ⭐ Support
 
